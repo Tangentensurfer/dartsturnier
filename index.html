@@ -89,6 +89,8 @@ td.name span{display:block;font-weight:400;font-size:13px;color:var(--soft)}
 .p1 .block{height:140px;background:linear-gradient(#ffd34d,#e9a400)}
 .p2 .block{height:100px;background:linear-gradient(#eef1f6,#b9c0cc)}
 .p3 .block{height:76px;background:linear-gradient(#e9a36b,#b86b34)}
+.overlay{position:fixed;inset:0;z-index:9;background:#0b0e14ee;color:#fff;overflow:auto;padding:16px;text-align:center}
+.overlay img{display:block;width:100%;max-width:600px;margin:14px auto}
 .check{display:flex;gap:10px;align-items:center;margin:0 0 14px;font-weight:600}
 .check input{width:22px;height:22px;accent-color:var(--green)}
 </style>
@@ -207,6 +209,7 @@ function planView(){
   const done=games.filter(g=>S.results[g.id]!==undefined).length, table=standings(games);
   const next=games.find(g=>S.results[g.id]===undefined);
   let h='';
+  const jpg='<div class="actions" style="margin-bottom:16px"><button class="btn" data-act="jpg">📷 Als JPG speichern</button></div>';
   if(!next)h+=podium(table);
   h+=`<section class="panel"><h2>${next?'Tabelle':'Rangliste'}</h2><div class="scroll"><table><tr><th>Platz</th><th style="text-align:left">Team</th><th title="Spiele">Sp</th><th title="Siege">S</th><th title="Unentschieden">U</th><th title="Niederlagen">N</th><th title="Punkte">Pkt</th></tr>
   ${table.map(r=>`<tr><td>${done&&r.rank<4?['🥇','🥈','🥉'][r.rank-1]:r.rank}</td><td class="name" style="--c:${color(r.i)}">${esc(r.team.name)}<span>${names(r.team)}</span></td><td>${r.played}</td><td>${r.wins}</td><td>${r.draws}</td><td>${r.played-r.wins-r.draws}</td><td><b>${r.pts}</b></td></tr>`).join('')}</table></div>
@@ -222,7 +225,106 @@ function planView(){
       h+=`<div class="match ${g===next?'next':''}"><p class="no">Spiel ${no}${g===next?' · ▶ Jetzt dran':''}</p><div class="duel">${side(g.a)}<span class="vs">VS</span>${side(g.b)}</div><button class="remis ${w==='x'?'on':''}" data-act="remis" data-g="${g.id}" aria-pressed="${w==='x'}">${w==='x'?'✓ ':''}🤝 Unentschieden</button></div>`;
     });
   });
-  return h+`<div class="actions">${reset()}</div>`;
+  return jpg+h+`<div class="actions">${jpg}${reset()}</div>`;
+}
+/* JPG-Export: Bild selbst zeichnen */
+function exportCanvas(){
+  const rounds=schedule(),games=rounds.flatMap(r=>r.games),table=standings(games);
+  const done=games.every(g=>S.results[g.id]!==undefined);
+  const groups=[2,1,3].map(k=>({k,rows:done?table.filter(r=>r.rank===k):[]}));
+  const most=Math.max(0,...groups.map(g=>g.rows.length));
+  const W=1080,P=40,podH=done?most*104+330:0,tabH=150+table.length*84,planH=110+rounds.length*56+games.length*92;
+  const c=document.createElement('canvas');c.width=W;c.height=190+podH+tabH+planH+30;
+  const x=c.getContext('2d');
+  const box=(l,t,w,h,fill,r=18)=>{x.beginPath();x.moveTo(l+r,t);x.arcTo(l+w,t,l+w,t+h,r);x.arcTo(l+w,t+h,l,t+h,r);x.arcTo(l,t+h,l,t,r);x.arcTo(l,t,l+w,t,r);x.closePath();x.fillStyle=fill;x.fill()};
+  const text=(s,l,t,size,fill='#1d2433',align='left',max=W,bold=800)=>{
+    const font=n=>x.font=`${bold} ${n}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+    font(size);while(size>16&&x.measureText(s).width>max)font(--size);
+    while(s.length>2&&x.measureText(s).width>max)s=s.slice(0,-2)+'…';
+    x.fillStyle=fill;x.textAlign=align;x.textBaseline='middle';x.fillText(s,l,t);
+  };
+  const members=t=>t.members.join(' & ');
+  box(0,0,W,c.height,'#fdf6e9',0);box(0,0,W,160,'#0f4c3a',0);
+  text('🎯 Familien-Darts-Turnier',W/2,68,56,'#fff','center',W-80);
+  text('Doppel · Jeder gegen jeden · '+new Date().toLocaleDateString('de-DE'),W/2,124,28,'#cfe5dc','center');
+  let y=190;
+  if(done){
+    box(P,y,W-2*P,podH-30,'#14333f',24);
+    text('🏆 Siegerehrung',W/2,y+48,40,'#fff','center');
+    const base=y+podH-30,w=(W-2*P-60)/3;
+    groups.forEach((g,n)=>{
+      if(!g.rows.length)return;
+      const l=P+15+n*(w+15),h={1:190,2:140,3:105}[g.k];
+      box(l,base-h,w,h,{1:'#f5b301',2:'#cfd5df',3:'#d08a52'}[g.k],12);
+      text(['🥇','🥈','🥉'][g.k-1],l+w/2,base-h+42,48,'#1d2433','center');
+      text(g.k+'. Platz',l+w/2,base-h+88,28,'#1d2433','center');
+      g.rows.forEach((r,i)=>{
+        const t=base-h-(g.rows.length-i)*104;
+        box(l,t,w,94,color(r.i));
+        text(r.team.name,l+w/2,t+34,30,'#fff','center',w-20);
+        text(members(r.team),l+w/2,t+70,24,'#fff','center',w-20,500);
+      });
+    });
+    y+=podH;
+  }
+  box(P,y,W-2*P,tabH-30,'#fff',24);
+  text(done?'Rangliste':'Tabelle',P+30,y+45,36);
+  const cols=[700,765,830,895,975];
+  ['Sp','S','U','N','Pkt'].forEach((h,i)=>text(h,cols[i],y+45,24,'#6b7185','center'));
+  y+=85;
+  table.forEach(r=>{
+    box(P+20,y+6,12,70,color(r.i),6);
+    text(String(r.rank)+'.',P+52,y+42,30);
+    text(r.team.name,P+110,y+27,30,'#1d2433','left',520);
+    text(members(r.team),P+110,y+62,23,'#6b7185','left',520,500);
+    [r.played,r.wins,r.draws,r.played-r.wins-r.draws,r.pts].forEach((v,i)=>text(String(v),cols[i],y+42,i===4?34:28,'#1d2433','center',60,i===4?800:500));
+    y+=84;
+  });
+  y+=65;
+  text('Spielplan',P,y+30,36);y+=75;
+  let no=0;
+  rounds.forEach((r,ri)=>{
+    text('Runde '+(ri+1)+(r.bye!==null?'  ·  Pause: '+S.teams[r.bye].name:''),P,y+26,26,'#6b7185','left',W-2*P);y+=56;
+    r.games.forEach(g=>{
+      no++;const w=S.results[g.id];
+      box(P,y,W-2*P,80,'#fff');
+      text(String(no),P+34,y+40,26,'#6b7185','center');
+      [[g.a,P+68],[g.b,W-P-428]].forEach(([i,l])=>{
+        const win=w===i,lose=w!==undefined&&w!=='x'&&!win;
+        x.globalAlpha=lose?.4:1;
+        box(l,y+8,400,64,color(i),14);
+        if(!win)box(l+4,y+12,392,56,'#fff',11);
+        const fg=win?'#fff':'#1d2433';
+        text((win?'✓ ':'')+S.teams[i].name,l+200,y+29,26,fg,'center',370);
+        text(members(S.teams[i]),l+200,y+56,20,fg,'center',370,500);
+        x.globalAlpha=1;
+      });
+      if(w==='x'){box(516,y+20,88,40,'#f5b301',10);text('Remis',560,y+40,23,'#1d2433','center')}
+      else text('VS',560,y+40,24,'#6b7185','center');
+      y+=92;
+    });
+  });
+  return c;
+}
+const host=window.claude&&window.claude.use;
+const downloads=host?window.claude.use('downloads').catch(()=>null):null;
+function preview(url){
+  const d=document.createElement('div');d.className='overlay';
+  d.innerHTML='<p>Zum Speichern das Bild lange gedrückt halten (am Computer: Rechtsklick).</p><button class="btn">Schließen</button><img alt="Spielplan und Rangliste">';
+  d.querySelector('img').src=url;d.querySelector('button').onclick=()=>d.remove();
+  document.body.appendChild(d);
+}
+async function exportJpg(){
+  const url=exportCanvas().toDataURL('image/jpeg',.92),filename='darts-turnier.jpg';
+  const bytes=Uint8Array.from(atob(url.split(',')[1]),ch=>ch.charCodeAt(0));
+  const blob=new Blob([bytes],{type:'image/jpeg'});
+  if(!host){
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;
+    document.body.appendChild(a);a.click();a.remove();return;
+  }
+  const dl=await Promise.race([downloads,new Promise(r=>setTimeout(r,2500,null))]);
+  if(!dl){preview(url);return}
+  try{await dl.save({filename,data:blob})}catch(e){preview(url)}
 }
 function render(){
   if(!S.teams.length)S.step=0;
@@ -238,6 +340,7 @@ document.addEventListener('click',e=>{
     if(act==='all'){S=fresh()}else{S.results={};S.tiebreak=null}
     armed='';render();scrollTo(0,0);return;
   }
+  if(act==='jpg'){exportJpg();return}
   armed='';note='';
   if(act==='go'){S.step=i;render();scrollTo(0,0)}
   else if(act==='del'){S.players.splice(i,1);S.teams=[];render()}
