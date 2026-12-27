@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familien-Darts-Turnier</title>
+<meta name="claude:search" content="Turnier-App für Doppel-Darts: Namen eingeben, Zweierteams zufällig auslosen, Spielplan Jeder gegen Jeden spielen. Sieger antippen, die Tabelle rechnet mit. Bunt, mit Dartscheibe, für Familie und Freunde.">
+<style>
+:root{--bg:#fdf6e9;--card:#fff;--ink:#1d2433;--soft:#6b7185;--line:#eadfca;--head:#0f4c3a;--red:#e0393e;--green:#13875a;--gold:#f5b301}
+@media (prefers-color-scheme:dark){:root{--bg:#121620;--card:#1c2230;--ink:#f1f3f8;--soft:#a3a9bd;--line:#2e3649;--head:#0d3b2e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--head);color:#fff;padding:20px 16px 46px}
+.wrap{max-width:860px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:64px;height:64px;flex:none}
+h1{margin:0;font-size:clamp(22px,5vw,32px);line-height:1.15}
+header p{margin:4px 0 0;opacity:.8}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-26px auto 20px;max-width:860px;padding:0 16px}
+nav button{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 2px;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 4px 14px #0002}
+nav button:disabled{opacity:1;color:var(--soft)}
+nav button b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);margin-right:6px;font-size:13px}
+nav button[aria-current]{border-color:var(--red)}
+nav button[aria-current] b{background:var(--red);color:#fff}
+</style>
+<header><div class="wrap brand">
+<svg viewBox="-50 -50 100 100" aria-hidden="true" id="board"><circle r="49" fill="#111"/></svg>
+<div><h1>Familien-Darts-Turnier</h1><p>Doppel · Jeder gegen jeden</p></div>
+</div></header>
+<nav id="nav"></nav>
+<style>
+main{max-width:860px;margin:0 auto;padding:0 16px 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:20px}
+.hint{color:var(--soft);margin:8px 0 0;font-size:14px}
+.row{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.btn{background:var(--green);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700}
+.btn.big{display:block;width:100%;background:var(--red);font-size:19px;padding:16px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:flex;align-items:center;gap:8px;border-radius:99px;padding:6px 6px 6px 14px;color:#fff;font-weight:700;overflow-wrap:anywhere}
+.chip button{background:#0003;border:0;color:#fff;border-radius:50%;width:28px;height:28px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:16px}
+.team{border-radius:18px;padding:16px;color:#fff;background:var(--c);animation:pop .4s both}
+@keyframes pop{from{opacity:0;transform:scale(.8) rotate(-3deg)}}
+.team label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.team input{width:100%;background:#fff;border:0;border-radius:10px;padding:8px 10px;color:#1d2433;font-weight:800;font-size:18px}
+.team div{font-size:20px;font-weight:700;margin-top:8px;overflow-wrap:anywhere}
+.team small{display:block;margin-top:6px;opacity:.9}
+.actions{display:flex;flex-direction:column;gap:10px}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold),var(--red));transition:width .3s}
+.round{margin:22px 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.match{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px}
+.match.next{border:3px solid var(--gold)}
+.no{font-size:13px;font-weight:700;color:var(--soft);margin:0 2px 8px}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}
+.side{border:3px solid var(--c);background:transparent;border-radius:12px;padding:10px 6px;font-weight:800;min-width:0;overflow-wrap:anywhere}
+.side span{display:block;font-weight:400;font-size:13px}
+.side.win{background:var(--c);color:#fff}
+.side.lose{opacity:.4}
+.remis{display:block;width:100%;margin-top:8px;padding:8px;background:transparent;border:2px dashed var(--line);border-radius:10px;font-weight:700}
+.remis.on{background:var(--gold);border:2px solid var(--gold);color:#1d2433}
+.vs{align-self:center;font-weight:800;color:var(--soft);font-size:13px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 6px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft)}
+td.name{text-align:left;font-weight:800;border-left:8px solid var(--c);padding-left:10px}
+td.name span{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.stage{background:linear-gradient(160deg,#0f4c3a,#1d2453);color:#fff;border-radius:18px;padding:18px 10px 0;margin-bottom:16px;text-align:center}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:6px}
+.place{flex:1;min-width:0;max-width:220px;display:flex;flex-direction:column;gap:6px;animation:rise .6s both}
+.p2{animation-delay:.15s}.p1{animation-delay:.6s}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+.winner{background:var(--c);border:2px solid #fff;border-radius:12px;padding:8px 4px;overflow-wrap:anywhere}
+.winner span{display:block;font-size:13px}
+.block{border-radius:10px 10px 0 0;font-weight:800;color:#1d2433;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.block i{font-style:normal;font-size:34px}
+.p1 .block{height:140px;background:linear-gradient(#ffd34d,#e9a400)}
+.p2 .block{height:100px;background:linear-gradient(#eef1f6,#b9c0cc)}
+.p3 .block{height:76px;background:linear-gradient(#e9a36b,#b86b34)}
+.check{display:flex;gap:10px;align-items:center;margin:0 0 14px;font-weight:600}
+.check input{width:22px;height:22px;accent-color:var(--green)}
+</style>
+<main id="app"></main>
+<script>
+(function(){
+const COLORS=[['Rot','#d62f3c'],['Blau','#2563c9'],['Grün','#12855a'],['Lila','#7c3fb8'],['Orange','#c95f0a'],['Türkis','#0b7f8c'],['Pink','#c22f7a'],['Braun','#8a5a33']];
+const KEY='familien-darts-v1';
+const fresh=()=>({players:[],teams:[],results:{},double:false,step:0});
+let S=fresh(), armed='', note='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const color=i=>COLORS[i%COLORS.length][1];
+const def=n=>'Team '+COLORS[n%8][0]+(n>=8?' '+(Math.floor(n/8)+1):'');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* Dartscheibe im Kopf */
+(function(){
+  const order=20, pt=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)].map(n=>n.toFixed(2)).join(' ');
+  let h='<circle r="49" fill="#111"/>';
+  [[44,0],[38,1],[27,0],[21,1]].forEach(([r,t])=>{
+    for(let i=0;i<order;i++){
+      const a=(i-.5)*Math.PI/10,b=(i+.5)*Math.PI/10;
+      const fill=t===0?(i%2?'#13875a':'#e0393e'):(i%2?'#f3e6c8':'#222');
+      h+=`<path d="M0 0L${pt(r,a)}A${r} ${r} 0 0 1 ${pt(r,b)}Z" fill="${fill}"/>`;
+    }
+  });
+  h+='<circle r="6" fill="#13875a"/><circle r="3" fill="#e0393e"/>';
+  $('board').innerHTML=h;
+})();
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function draw(){
+  const p=shuffle(S.players), teams=[];
+  for(let i=0;i<p.length;i+=2){const n=teams.length;teams.push({name:def(n),members:p.slice(i,i+2)})}
+  S.teams=teams;S.results={};S.tiebreak=null;
+}
+/* Kreisverfahren: jedes Team trifft jedes andere genau einmal */
+function schedule(){
+  let ids=S.teams.map((_,i)=>i);
+  if(ids.length%2)ids.push(null);
+  const n=ids.length, rounds=[];
+  for(let r=0;r<n-1;r++){
+    const games=[];let bye=null;
+    for(let i=0;i<n/2;i++){
+      const a=ids[i],b=ids[n-1-i];
+      if(a===null)bye=b;else if(b===null)bye=a;else games.push({a,b,id:'1-'+a+'-'+b});
+    }
+    rounds.push({games,bye});
+    ids=[ids[0],ids[n-1],...ids.slice(1,n-1)];
+  }
+  if(S.double)rounds.slice().forEach(r=>rounds.push({bye:r.bye,games:r.games.map(g=>({a:g.b,b:g.a,id:'2-'+g.id.slice(2)}))}));
+  return rounds;
+}
+function standings(games){
+  const t=S.teams.map((team,i)=>({i,team,played:0,wins:0,draws:0,pts:0,direct:0}));
+  const done=games.filter(g=>S.results[g.id]!==undefined);
+  done.forEach(g=>{
+    const w=S.results[g.id];
+    [g.a,g.b].forEach(i=>{t[i].played++;if(w==='x'){t[i].draws++;t[i].pts++}else if(w===i){t[i].wins++;t[i].pts+=2}});
+  });
+  done.forEach(g=>{
+    const w=S.results[g.id],a=t[g.a],b=t[g.b];
+    if(a.pts!==b.pts)return;
+    if(w==='x'){a.direct++;b.direct++}else t[w].direct+=2;
+  });
+  t.sort((x,y)=>y.pts-x.pts||y.direct-x.direct||x.played-y.played||x.i-y.i);
+  t.forEach((r,k)=>{const q=t[k-1];r.rank=q&&q.pts===r.pts&&q.direct===r.direct?q.rank:k+1});
+  const top=t.filter(r=>r.rank===1);
+  if(done.length===games.length&&top.length>1&&top.some(r=>r.i===S.tiebreak)){
+    const w=t.findIndex(r=>r.i===S.tiebreak);t.unshift(t.splice(w,1)[0]);
+    t.forEach((r,k)=>{if(k&&r.rank===1)r.rank=2});
+    t[0].stechen=true;
+  }
+  return t;
+}
+function podium(table){
+  const step=rank=>{
+    const rows=table.filter(r=>r.rank===rank);
+    if(!rows.length)return '';
+    return `<div class="place p${rank}">${rows.map(r=>`<div class="winner" style="--c:${color(r.i)}"><b>${esc(r.team.name)}</b><span>${names(r.team)}</span></div>`).join('')}<div class="block"><i>${['🥇','🥈','🥉'][rank-1]}</i>${rank}. Platz</div></div>`;
+  };
+  const top=table.filter(r=>r.rank===1);
+  let h=`<section class="stage"><h2>🏆 Siegerehrung</h2><div class="podium">${step(2)}${step(1)}${step(3)}</div></section>`;
+  if(top.length>1)h+=`<section class="panel"><h2>Gleichstand: Stechen!</h2><p class="hint">Jedes Team wirft einen Pfeil, wer näher am Bullseye ist, gewinnt. Dann hier das Siegerteam antippen.</p><div class="actions" style="margin-top:12px">${top.map(r=>`<button class="side" style="--c:${color(r.i)}" data-act="tie" data-i="${r.i}">${esc(r.team.name)}</button>`).join('')}</div></section>`;
+  else if(table[0].stechen)h+=`<div class="actions" style="margin-bottom:16px"><button class="btn ghost" data-act="tie" data-i="-1">Stechen zurücksetzen</button></div>`;
+  return h;
+}
+const names=t=>t.members.map(esc).join(' &amp; ');
+
+function playersView(){
+  const n=S.players.length, locked=Object.keys(S.results).length>0;
+  return `<section class="panel"><h2>Wer spielt mit?</h2>
+  <form class="row" id="add"><input type="text" id="name" placeholder="Name eingeben" aria-label="Name" autocomplete="off" ${locked?'disabled':''}><button class="btn" ${locked?'disabled':''}>Hinzufügen</button></form>
+  <p class="hint">${locked?'Das Turnier läuft. Für Änderungen zuerst ein neues Turnier starten.':'Mit Enter geht es am schnellsten. Mehrere Namen kannst du mit Komma trennen.'}</p>
+  ${note?`<p class="hint" role="alert" style="color:var(--red);font-weight:700">${esc(note)}</p>`:''}
+  <div class="chips">${S.players.map((p,i)=>`<span class="chip" style="background:${color(i)}">${esc(p)}<button data-act="del" data-i="${i}" aria-label="${esc(p)} entfernen" ${locked?'disabled':''}>✕</button></span>`).join('')}</div>
+  <p class="hint">${n} Spieler${n%2&&n>2?' · Ungerade Zahl: Eine Person spielt als Solo-Team und wirft zweimal.':''}</p></section>
+  <div class="actions">${locked?'<button class="btn big" data-act="go" data-i="2">Zum Spielplan ›</button>'+reset():`<button class="btn big" data-act="draw" ${n<3?'disabled':''}>🎯 Teams auslosen</button>${n<3?'<p class="hint">Mindestens 3 Spieler nötig.</p>':''}`}</div>`;
+}
+const confirmBtn=(act,label)=>`<button class="btn ghost" data-act="${act}">${armed===act?'Sicher? Noch einmal tippen':label}</button>`;
+const reset=()=>confirmBtn('results','Ergebnisse löschen')+confirmBtn('all','Neues Turnier (alles löschen)');
+
+function teamsView(){
+  const locked=Object.keys(S.results).length>0;
+  return `<div class="grid">${S.teams.map((t,i)=>`<div class="team" style="--c:${color(i)};animation-delay:${i*.12}s">
+    <label for="team${i}">✏️ Euer Teamname</label><input type="text" id="team${i}" data-team="${i}" value="${esc(t.name===def(i)?'':t.name)}" placeholder="${def(i)}" maxlength="22" autocomplete="off">
+    <div>${t.members.map(esc).join('<br>')}</div>${t.members.length<2?'<small>Solo-Team: wirft zweimal</small>':''}</div>`).join('')}</div>
+  <section class="panel"><label class="check"><input type="checkbox" id="double" ${S.double?'checked':''} ${locked?'disabled':''}> Mit Rückrunde (jede Paarung zweimal)</label>
+  <p class="hint">Jedes Team tippt seinen Wunschnamen ins weiße Feld. Bleibt es leer, gilt der Farbname.</p></section>
+  <div class="actions"><button class="btn big" data-act="go" data-i="2">Zum Spielplan ›</button>
+  ${locked?'':'<button class="btn ghost" data-act="draw">🔀 Neu mischen</button>'}</div>`;
+}
+function planView(){
+  const rounds=schedule(), games=rounds.flatMap(r=>r.games);
+  const done=games.filter(g=>S.results[g.id]!==undefined).length, table=standings(games);
+  const next=games.find(g=>S.results[g.id]===undefined);
+  let h='';
+  if(!next)h+=podium(table);
+  h+=`<section class="panel"><h2>${next?'Tabelle':'Rangliste'}</h2><div class="scroll"><table><tr><th>Platz</th><th style="text-align:left">Team</th><th title="Spiele">Sp</th><th title="Siege">S</th><th title="Unentschieden">U</th><th title="Niederlagen">N</th><th title="Punkte">Pkt</th></tr>
+  ${table.map(r=>`<tr><td>${done&&r.rank<4?['🥇','🥈','🥉'][r.rank-1]:r.rank}</td><td class="name" style="--c:${color(r.i)}">${esc(r.team.name)}<span>${names(r.team)}</span></td><td>${r.played}</td><td>${r.wins}</td><td>${r.draws}</td><td>${r.played-r.wins-r.draws}</td><td><b>${r.pts}</b></td></tr>`).join('')}</table></div>
+  <p class="hint">Sieg 2 Punkte · Unentschieden 1 Punkt · Niederlage 0. Bei Punktgleichheit zählt der direkte Vergleich.</p></section>
+  <section class="panel"><h2>Spielplan</h2><div class="bar"><i style="width:${done/games.length*100}%"></i></div>
+  <p class="hint">${done} von ${games.length} Spielen gespielt · Nach dem Spiel das Siegerteam oder „Unentschieden“ antippen. Erneut tippen macht es rückgängig.</p></section>`;
+  let no=0;
+  rounds.forEach((r,ri)=>{
+    h+=`<h3 class="round"><span>Runde ${ri+1}</span>${r.bye!==null?`<span>Pause: ${esc(S.teams[r.bye].name)}</span>`:''}</h3>`;
+    r.games.forEach(g=>{
+      no++;const w=S.results[g.id];
+      const side=i=>`<button class="side ${w===undefined||w==='x'?'':w===i?'win':'lose'}" style="--c:${color(i)}" data-act="win" data-g="${g.id}" data-i="${i}" aria-pressed="${w===i}">${w===i?'✓ ':''}${esc(S.teams[i].name)}<span>${names(S.teams[i])}</span></button>`;
+      h+=`<div class="match ${g===next?'next':''}"><p class="no">Spiel ${no}${g===next?' · ▶ Jetzt dran':''}</p><div class="duel">${side(g.a)}<span class="vs">VS</span>${side(g.b)}</div><button class="remis ${w==='x'?'on':''}" data-act="remis" data-g="${g.id}" aria-pressed="${w==='x'}">${w==='x'?'✓ ':''}🤝 Unentschieden</button></div>`;
+    });
+  });
+  return h+`<div class="actions">${reset()}</div>`;
+}
+function render(){
+  if(!S.teams.length)S.step=0;
+  $('nav').innerHTML=['Spieler','Teams','Spielplan'].map((l,i)=>`<button data-act="go" data-i="${i}" ${S.step===i?'aria-current="step"':''} ${i&&!S.teams.length?'disabled':''}><b>${i+1}</b>${l}</button>`).join('');
+  $('app').innerHTML=[playersView,teamsView,planView][S.step]();
+  save();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act,i=+b.dataset.i;
+  if(act==='results'||act==='all'){
+    if(armed!==act){armed=act;render();return}
+    if(act==='all'){S=fresh()}else{S.results={};S.tiebreak=null}
+    armed='';render();scrollTo(0,0);return;
+  }
+  armed='';note='';
+  if(act==='go'){S.step=i;render();scrollTo(0,0)}
+  else if(act==='del'){S.players.splice(i,1);S.teams=[];render()}
+  else if(act==='draw'){draw();S.step=1;render();scrollTo(0,0)}
+  else if(act==='win'||act==='remis'){const g=b.dataset.g;const all=schedule().flatMap(r=>r.games),open=()=>all.some(x=>S.results[x.id]===undefined),was=open();
+    const v=act==='win'?i:'x';if(S.results[g]===v)delete S.results[g];else S.results[g]=v;S.tiebreak=null;const y=scrollY;render();scrollTo(0,was&&!open()?0:y)}
+  else if(act==='tie'){S.tiebreak=i;render();scrollTo(0,0)}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  const parts=$('name').value.split(',').map(s=>s.trim().slice(0,20)).filter(Boolean);
+  note='';let added=false;
+  parts.forEach(p=>{
+    if(S.players.some(x=>x.toLowerCase()===p.toLowerCase()))note=p+' ist schon dabei.';
+    else{S.players.push(p);added=true}
+  });
+  if(added)S.teams=[];
+  render();$('name').focus();
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='double'){S.double=e.target.checked;save()}
+});
+document.addEventListener('input',e=>{
+  const t=e.target.dataset.team;
+  if(t!==undefined){S.teams[t].name=e.target.value.trim()||def(+t);save()}
+});
+function start(data){
+  let d=data&&data.players?data:null;
+  if(!d)try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(d&&Array.isArray(d.players))S=Object.assign(fresh(),d);
+  render();
+}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+})();
+</script>
+</body>
+</html>
