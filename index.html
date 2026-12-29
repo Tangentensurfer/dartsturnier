@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Darts-Turnier</title>
-<meta name="claude:search" content="Turnier-App für Doppel-Darts: Teams auslosen oder selbst eingeben, dann Gruppenphase, KO-Phase oder beides spielen. Sieger antippen, Tabelle und Siegerpodest entstehen automatisch, Export als JPG.">
+<title>Turnier-Baukasten</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f4c3a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Turnier-Baukasten für Doppel-Darts: Teams auslosen oder selbst eingeben, dann Gruppenphase, KO-Phase oder beides spielen. Sieger antippen, Tabelle und Siegerpodest entstehen automatisch, Export als JPG.">
 <style>
 :root{--bg:#fdf6e9;--card:#fff;--ink:#1d2433;--soft:#6b7185;--line:#eadfca;--head:#0f4c3a;--red:#e0393e;--green:#13875a;--gold:#f5b301}
 @media (prefers-color-scheme:dark){:root{--bg:#121620;--card:#1c2230;--ink:#f1f3f8;--soft:#a3a9bd;--line:#2e3649;--head:#0d3b2e}}
@@ -17,11 +21,11 @@ button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
 </head>
 <body>
 <style>
-header{background:var(--head);color:#fff;padding:20px 16px 46px}
+header{background:linear-gradient(135deg,#1a6e52,var(--head) 70%);color:#fff;padding:20px 16px 46px}
 .wrap{max-width:860px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:14px}
 .brand svg{width:64px;height:64px;flex:none}
-h1{margin:0;font-size:clamp(22px,5vw,32px);line-height:1.15}
+h1{margin:0;font-size:clamp(21px,5.6vw,34px);line-height:1.15;letter-spacing:-.01em}
 header p{margin:4px 0 0;opacity:.8}
 nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-26px auto 20px;max-width:860px;padding:0 16px}
 nav button{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 2px;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 4px 14px #0002}
@@ -31,8 +35,8 @@ nav button[aria-current]{border-color:var(--red)}
 nav button[aria-current] b{background:var(--red);color:#fff}
 </style>
 <header><div class="wrap brand">
-<svg viewBox="-50 -50 100 100" aria-hidden="true" id="board"><circle r="49" fill="#111"/></svg>
-<div><h1>Darts-Turnier</h1><p id="sub">Doppel</p></div>
+<svg id="logo" aria-hidden="true" style="border-radius:18px;width:76px;height:76px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#e59b00"/></linearGradient><radialGradient id="bg" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#1d7a5b"/><stop offset="1" stop-color="#0b3427"/></radialGradient></defs><rect width="512" height="512" fill="url(#bg)"/><g transform="translate(256 256) scale(.95) translate(-256 -256)"><circle cx="222" cy="220" r="168" fill="#fdf6e9"/><circle cx="222" cy="220" r="160" fill="#141820"/><path d="M222 220L200.5 84.1A137.6 137.6 0 0 1 243.5 84.1Z" fill="#e0393e"/><path d="M222 220L243.5 84.1A137.6 137.6 0 0 1 284.5 97.4Z" fill="#16935f"/><path d="M222 220L284.5 97.4A137.6 137.6 0 0 1 319.3 122.7Z" fill="#e0393e"/><path d="M222 220L319.3 122.7A137.6 137.6 0 0 1 344.6 157.5Z" fill="#16935f"/><path d="M222 220L344.6 157.5A137.6 137.6 0 0 1 357.9 198.5Z" fill="#e0393e"/><path d="M222 220L357.9 198.5A137.6 137.6 0 0 1 357.9 241.5Z" fill="#16935f"/><path d="M222 220L357.9 241.5A137.6 137.6 0 0 1 344.6 282.5Z" fill="#e0393e"/><path d="M222 220L344.6 282.5A137.6 137.6 0 0 1 319.3 317.3Z" fill="#16935f"/><path d="M222 220L319.3 317.3A137.6 137.6 0 0 1 284.5 342.6Z" fill="#e0393e"/><path d="M222 220L284.5 342.6A137.6 137.6 0 0 1 243.5 355.9Z" fill="#16935f"/><path d="M222 220L243.5 355.9A137.6 137.6 0 0 1 200.5 355.9Z" fill="#e0393e"/><path d="M222 220L200.5 355.9A137.6 137.6 0 0 1 159.5 342.6Z" fill="#16935f"/><path d="M222 220L159.5 342.6A137.6 137.6 0 0 1 124.7 317.3Z" fill="#e0393e"/><path d="M222 220L124.7 317.3A137.6 137.6 0 0 1 99.4 282.5Z" fill="#16935f"/><path d="M222 220L99.4 282.5A137.6 137.6 0 0 1 86.1 241.5Z" fill="#e0393e"/><path d="M222 220L86.1 241.5A137.6 137.6 0 0 1 86.1 198.5Z" fill="#16935f"/><path d="M222 220L86.1 198.5A137.6 137.6 0 0 1 99.4 157.5Z" fill="#e0393e"/><path d="M222 220L99.4 157.5A137.6 137.6 0 0 1 124.7 122.7Z" fill="#16935f"/><path d="M222 220L124.7 122.7A137.6 137.6 0 0 1 159.5 97.4Z" fill="#e0393e"/><path d="M222 220L159.5 97.4A137.6 137.6 0 0 1 200.5 84.1Z" fill="#16935f"/><path d="M222 220L203.5 103.1A118.4 118.4 0 0 1 240.5 103.1Z" fill="#242936"/><path d="M222 220L240.5 103.1A118.4 118.4 0 0 1 275.8 114.5Z" fill="#f6e9c9"/><path d="M222 220L275.8 114.5A118.4 118.4 0 0 1 305.7 136.3Z" fill="#242936"/><path d="M222 220L305.7 136.3A118.4 118.4 0 0 1 327.5 166.2Z" fill="#f6e9c9"/><path d="M222 220L327.5 166.2A118.4 118.4 0 0 1 338.9 201.5Z" fill="#242936"/><path d="M222 220L338.9 201.5A118.4 118.4 0 0 1 338.9 238.5Z" fill="#f6e9c9"/><path d="M222 220L338.9 238.5A118.4 118.4 0 0 1 327.5 273.8Z" fill="#242936"/><path d="M222 220L327.5 273.8A118.4 118.4 0 0 1 305.7 303.7Z" fill="#f6e9c9"/><path d="M222 220L305.7 303.7A118.4 118.4 0 0 1 275.8 325.5Z" fill="#242936"/><path d="M222 220L275.8 325.5A118.4 118.4 0 0 1 240.5 336.9Z" fill="#f6e9c9"/><path d="M222 220L240.5 336.9A118.4 118.4 0 0 1 203.5 336.9Z" fill="#242936"/><path d="M222 220L203.5 336.9A118.4 118.4 0 0 1 168.2 325.5Z" fill="#f6e9c9"/><path d="M222 220L168.2 325.5A118.4 118.4 0 0 1 138.3 303.7Z" fill="#242936"/><path d="M222 220L138.3 303.7A118.4 118.4 0 0 1 116.5 273.8Z" fill="#f6e9c9"/><path d="M222 220L116.5 273.8A118.4 118.4 0 0 1 105.1 238.5Z" fill="#242936"/><path d="M222 220L105.1 238.5A118.4 118.4 0 0 1 105.1 201.5Z" fill="#f6e9c9"/><path d="M222 220L105.1 201.5A118.4 118.4 0 0 1 116.5 166.2Z" fill="#242936"/><path d="M222 220L116.5 166.2A118.4 118.4 0 0 1 138.3 136.3Z" fill="#f6e9c9"/><path d="M222 220L138.3 136.3A118.4 118.4 0 0 1 168.2 114.5Z" fill="#242936"/><path d="M222 220L168.2 114.5A118.4 118.4 0 0 1 203.5 103.1Z" fill="#f6e9c9"/><path d="M222 220L208.7 136.2A84.8 84.8 0 0 1 235.3 136.2Z" fill="#e0393e"/><path d="M222 220L235.3 136.2A84.8 84.8 0 0 1 260.5 144.4Z" fill="#16935f"/><path d="M222 220L260.5 144.4A84.8 84.8 0 0 1 282.0 160.0Z" fill="#e0393e"/><path d="M222 220L282.0 160.0A84.8 84.8 0 0 1 297.6 181.5Z" fill="#16935f"/><path d="M222 220L297.6 181.5A84.8 84.8 0 0 1 305.8 206.7Z" fill="#e0393e"/><path d="M222 220L305.8 206.7A84.8 84.8 0 0 1 305.8 233.3Z" fill="#16935f"/><path d="M222 220L305.8 233.3A84.8 84.8 0 0 1 297.6 258.5Z" fill="#e0393e"/><path d="M222 220L297.6 258.5A84.8 84.8 0 0 1 282.0 280.0Z" fill="#16935f"/><path d="M222 220L282.0 280.0A84.8 84.8 0 0 1 260.5 295.6Z" fill="#e0393e"/><path d="M222 220L260.5 295.6A84.8 84.8 0 0 1 235.3 303.8Z" fill="#16935f"/><path d="M222 220L235.3 303.8A84.8 84.8 0 0 1 208.7 303.8Z" fill="#e0393e"/><path d="M222 220L208.7 303.8A84.8 84.8 0 0 1 183.5 295.6Z" fill="#16935f"/><path d="M222 220L183.5 295.6A84.8 84.8 0 0 1 162.0 280.0Z" fill="#e0393e"/><path d="M222 220L162.0 280.0A84.8 84.8 0 0 1 146.4 258.5Z" fill="#16935f"/><path d="M222 220L146.4 258.5A84.8 84.8 0 0 1 138.2 233.3Z" fill="#e0393e"/><path d="M222 220L138.2 233.3A84.8 84.8 0 0 1 138.2 206.7Z" fill="#16935f"/><path d="M222 220L138.2 206.7A84.8 84.8 0 0 1 146.4 181.5Z" fill="#e0393e"/><path d="M222 220L146.4 181.5A84.8 84.8 0 0 1 162.0 160.0Z" fill="#16935f"/><path d="M222 220L162.0 160.0A84.8 84.8 0 0 1 183.5 144.4Z" fill="#e0393e"/><path d="M222 220L183.5 144.4A84.8 84.8 0 0 1 208.7 136.2Z" fill="#16935f"/><path d="M222 220L211.7 155.2A65.6 65.6 0 0 1 232.3 155.2Z" fill="#242936"/><path d="M222 220L232.3 155.2A65.6 65.6 0 0 1 251.8 161.5Z" fill="#f6e9c9"/><path d="M222 220L251.8 161.5A65.6 65.6 0 0 1 268.4 173.6Z" fill="#242936"/><path d="M222 220L268.4 173.6A65.6 65.6 0 0 1 280.5 190.2Z" fill="#f6e9c9"/><path d="M222 220L280.5 190.2A65.6 65.6 0 0 1 286.8 209.7Z" fill="#242936"/><path d="M222 220L286.8 209.7A65.6 65.6 0 0 1 286.8 230.3Z" fill="#f6e9c9"/><path d="M222 220L286.8 230.3A65.6 65.6 0 0 1 280.5 249.8Z" fill="#242936"/><path d="M222 220L280.5 249.8A65.6 65.6 0 0 1 268.4 266.4Z" fill="#f6e9c9"/><path d="M222 220L268.4 266.4A65.6 65.6 0 0 1 251.8 278.5Z" fill="#242936"/><path d="M222 220L251.8 278.5A65.6 65.6 0 0 1 232.3 284.8Z" fill="#f6e9c9"/><path d="M222 220L232.3 284.8A65.6 65.6 0 0 1 211.7 284.8Z" fill="#242936"/><path d="M222 220L211.7 284.8A65.6 65.6 0 0 1 192.2 278.5Z" fill="#f6e9c9"/><path d="M222 220L192.2 278.5A65.6 65.6 0 0 1 175.6 266.4Z" fill="#242936"/><path d="M222 220L175.6 266.4A65.6 65.6 0 0 1 163.5 249.8Z" fill="#f6e9c9"/><path d="M222 220L163.5 249.8A65.6 65.6 0 0 1 157.2 230.3Z" fill="#242936"/><path d="M222 220L157.2 230.3A65.6 65.6 0 0 1 157.2 209.7Z" fill="#f6e9c9"/><path d="M222 220L157.2 209.7A65.6 65.6 0 0 1 163.5 190.2Z" fill="#242936"/><path d="M222 220L163.5 190.2A65.6 65.6 0 0 1 175.6 173.6Z" fill="#f6e9c9"/><path d="M222 220L175.6 173.6A65.6 65.6 0 0 1 192.2 161.5Z" fill="#242936"/><path d="M222 220L192.2 161.5A65.6 65.6 0 0 1 211.7 155.2Z" fill="#f6e9c9"/><circle cx="222" cy="220" r="19.2" fill="#16935f"/><circle cx="222" cy="220" r="9.6" fill="#e0393e"/><g transform="translate(222 220) rotate(-42)"><path d="M0 0L26-3V3Z" fill="#cfd5df"/><rect x="24" y="-8" width="56" height="16" rx="6" fill="#e8ecf2"/><path d="M80-3H112V3H80Z" fill="#cfd5df"/><path d="M104 0L130-28H158L138 0L158 28H130Z" fill="#2563c9" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g><g transform="translate(318 318) scale(.98)" stroke-linejoin="round" stroke-linecap="round"><path d="M-60-72H-90C-92-26-72 0-38 4M60-72H90C92-26 72 0 38 4" fill="none" stroke="#0b2f24" stroke-width="34"/><path d="M-62-92H62V-30C62 14 36 40 12 46V68H30Q40 68 40 80V86H-40V80Q-40 68-30 68H-12V46C-36 40-62 14-62-30Z" fill="none" stroke="#0b2f24" stroke-width="18"/><rect x="-56" y="86" width="112" height="30" rx="8" fill="#0b2f24" stroke="#0b2f24" stroke-width="18"/><path d="M-60-72H-90C-92-26-72 0-38 4M60-72H90C92-26 72 0 38 4" fill="none" stroke="#f5b301" stroke-width="17"/><path d="M-62-92H62V-30C62 14 36 40 12 46V68H30Q40 68 40 80V86H-40V80Q-40 68-30 68H-12V46C-36 40-62 14-62-30Z" fill="url(#gold)"/><rect x="-56" y="86" width="112" height="30" rx="8" fill="#8a5a33"/><rect x="-26" y="94" width="52" height="13" rx="3" fill="#ffd966"/><path d="M0-66L10-42L36-40L16-23L22 2L0-12L-22 2L-16-23L-36-40L-10-42Z" fill="#fff6d5"/><path d="M-48-80V-32Q-46-6-30 10" fill="none" stroke="#fff" stroke-width="8" opacity=".55"/></g></g></svg>
+<div><h1>Turnier-Baukasten</h1><p id="sub">Darts-Doppel</p></div>
 </div></header>
 <nav id="nav"></nav>
 <style>
@@ -122,19 +126,6 @@ const def=n=>'Team '+COLORS[n%8][0]+(n>=8?' '+(Math.floor(n/8)+1):'');
 const names=t=>t.members.map(esc).join(' &amp; ');
 const locked=()=>Object.keys(S.results).length>0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-
-(function(){
-  const pt=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)].map(n=>n.toFixed(2)).join(' ');
-  let h='<circle r="49" fill="#111"/>';
-  [[44,0],[38,1],[27,0],[21,1]].forEach(([r,t])=>{
-    for(let i=0;i<20;i++){
-      const a=(i-.5)*Math.PI/10,b=(i+.5)*Math.PI/10;
-      const fill=t===0?(i%2?'#13875a':'#e0393e'):(i%2?'#f3e6c8':'#222');
-      h+=`<path d="M0 0L${pt(r,a)}A${r} ${r} 0 0 1 ${pt(r,b)}Z" fill="${fill}"/>`;
-    }
-  });
-  $('board').innerHTML=h+'<circle r="6" fill="#13875a"/><circle r="3" fill="#e0393e"/>';
-})();
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function build(list){
@@ -344,7 +335,7 @@ function planView(){
 function render(){
   if(!S.teams.length)S.step=0;
   $('nav').innerHTML=['Start','Teams','Spielplan'].map((l,i)=>`<button data-act="go" data-i="${i}" ${S.step===i?'aria-current="step"':''} ${i&&!S.teams.length?'disabled':''}><b>${i+1}</b>${l}</button>`).join('');
-  $('sub').textContent='Doppel · '+MODES[S.format][0].replace(/^\S+ /,'');
+  $('sub').textContent='Darts-Doppel · '+MODES[S.format][0].replace(/^\S+ /,'');
   $('app').innerHTML=[setupView,teamsView,planView][S.step]();
   save();
 }
@@ -457,7 +448,7 @@ function exportCanvas(){
   }
   c.width=W*cols.length;c.height=190+Math.max(...cols.map(sum))+30;
   box(0,0,c.width,c.height,'#fdf6e9',0);box(0,0,c.width,160,'#0f4c3a',0);
-  text('🎯 Darts-Turnier',c.width/2,68,56,'#fff','center',W-80);
+  text('🏆 Turnier-Baukasten',c.width/2,68,56,'#fff','center',W-80);
   text($('sub').textContent+' · '+new Date().toLocaleDateString('de-DE'),c.width/2,124,28,'#cfe5dc','center');
   cols.forEach((col,n)=>{
     x.setTransform(1,0,0,1,n*W,0);y=190;
@@ -475,7 +466,7 @@ function preview(url){
   document.body.appendChild(d);
 }
 async function exportJpg(){
-  const url=exportCanvas().toDataURL('image/jpeg',.92),filename='darts-turnier.jpg';
+  const url=exportCanvas().toDataURL('image/jpeg',.92),filename='turnier-baukasten.jpg';
   const bytes=Uint8Array.from(atob(url.split(',')[1]),ch=>ch.charCodeAt(0));
   const blob=new Blob([bytes],{type:'image/jpeg'});
   if(!host){
@@ -560,5 +551,6 @@ window.claude?.hot?.snapshot(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 })();
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
